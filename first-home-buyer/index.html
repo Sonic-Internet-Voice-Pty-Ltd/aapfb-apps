@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#254d6c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="First home buyer calculators and free mortgage consult from AAP Finance Brokers.">
+<title>First Home Buyers | AAP Finance Brokers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&display=swap" rel="stylesheet">
+<style>
+  /* AAPFB brand tokens (from aapfb.com Avada theme) */
+  :root {
+    --navy: #254d6c;
+    --orange: #eb8633;
+    --orange-dark: #d27222;
+    --blue: #1887c7;
+    --blue-light: #288fcb;
+    --ink: #262626;
+    --muted: #5f6b76;
+    --line: #dde4ea;
+    --bg: #f3f6f9;
+    --card: #ffffff;
+    --good: #1f8a5b;
+    --warn: #b45f12;
+    --radius: 5px;
+    --radius-lg: 12px;
+    --font: "Didact Gothic", Arial, Helvetica, sans-serif;
+    --nav-h: 64px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+  }
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+    position: relative;
+  }
+  @media (min-width: 520px) {
+    body { background: #dfe7ee; }
+    .app { box-shadow: 0 0 40px rgba(37,77,108,.15); }
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px;
+    padding-top: calc(10px + env(safe-area-inset-top));
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar img { height: 36px; width: auto; display: block; }
+  .call-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font: inherit; font-size: 14px; color: var(--navy);
+    text-decoration: none; border: 1px solid var(--navy);
+    border-radius: var(--radius); padding: 6px 10px;
+  }
+  .call-btn svg { width: 16px; height: 16px; }
+
+  /* Views */
+  .view { display: none; padding: 16px; animation: fade .2s ease; }
+  .view.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  h1, h2, h3 { font-weight: 400; color: var(--navy); line-height: 1.2; margin: 0 0 8px; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 24px; }
+  h3 { font-size: 18px; }
+  p { margin: 0 0 12px; }
+  .lede { color: var(--muted); }
+
+  /* Hero */
+  .hero {
+    margin: -16px -16px 16px;
+    padding: 28px 20px 32px;
+    color: #fff;
+    background: linear-gradient(150deg, var(--navy) 0%, #1d6a9b 60%, var(--blue) 100%);
+    position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -60px; bottom: -60px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: rgba(255,255,255,.07);
+  }
+  .hero .eyebrow {
+    display: inline-block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+    background: var(--orange); color: #fff; padding: 3px 10px; border-radius: 99px; margin-bottom: 12px;
+  }
+  .hero h1 { color: #fff; font-size: 32px; }
+  .hero p { color: rgba(255,255,255,.88); font-size: 17px; }
+  .hero .btn-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font: inherit; font-size: 16px; cursor: pointer;
+    border: 0; border-radius: var(--radius);
+    padding: 13px 18px; text-decoration: none;
+    background: var(--orange); color: #fff;
+    transition: background .15s, transform .05s;
+  }
+  .btn:hover { background: var(--orange-dark); }
+  .btn:active { transform: scale(.98); }
+  .btn.block { width: 100%; }
+  .btn.outline { background: transparent; border: 1px solid currentColor; color: var(--navy); }
+  .hero .btn.outline { color: #fff; }
+  .btn.navy { background: var(--navy); }
+  .btn.navy:hover { background: #1b3b54; }
+
+  /* Cards */
+  .card {
+    background: var(--card); border-radius: var(--radius-lg);
+    padding: 18px; margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(37,77,108,.08);
+  }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { background: #fff; border-radius: var(--radius-lg); padding: 14px 8px; text-align: center; box-shadow: 0 1px 3px rgba(37,77,108,.08); }
+  .stat b { display: block; font-weight: 400; font-size: 24px; color: var(--blue); }
+  .stat span { font-size: 12px; color: var(--muted); line-height: 1.3; display: block; }
+
+  .tool-link {
+    display: flex; align-items: center; gap: 14px;
+    background: #fff; border-radius: var(--radius-lg); padding: 16px;
+    margin-bottom: 10px; text-decoration: none; color: var(--ink);
+    box-shadow: 0 1px 3px rgba(37,77,108,.08); border: 0; width: 100%;
+    font: inherit; text-align: left; cursor: pointer;
+  }
+  .tool-link .ic {
+    flex: none; width: 44px; height: 44px; border-radius: 10px;
+    display: grid; place-items: center; background: #e8f3fa; color: var(--blue);
+  }
+  .tool-link .ic svg { width: 24px; height: 24px; }
+  .tool-link b { display: block; font-weight: 400; color: var(--navy); font-size: 17px; }
+  .tool-link small { color: var(--muted); font-size: 14px; }
+  .tool-link .chev { margin-left: auto; color: var(--muted); }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 0 0 14px 40px; }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 0;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 14px;
+  }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps b { font-weight: 400; color: var(--navy); display: block; }
+  .steps span { color: var(--muted); font-size: 15px; }
+
+  /* Forms */
+  .field { margin-bottom: 14px; }
+  .field label, .field .label { display: block; font-size: 15px; color: var(--navy); margin-bottom: 6px; }
+  .field .hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap .pre, .input-wrap .suf {
+    position: absolute; color: var(--muted); font-size: 16px; pointer-events: none;
+  }
+  .input-wrap .pre { left: 12px; }
+  .input-wrap .suf { right: 12px; }
+  input[type=text], input[type=tel], input[type=email], select, textarea {
+    width: 100%; font: inherit; font-size: 17px; color: var(--ink);
+    background: #fff; border: 1px solid #c9d4de; border-radius: var(--radius);
+    padding: 12px; appearance: none; -webkit-appearance: none;
+  }
+  .input-wrap .pre + input { padding-left: 26px; }
+  .input-wrap input.has-suf { padding-right: 52px; }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23254d6c' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 34px;
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); outline-offset: 0; border-color: var(--blue); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .seg { display: flex; background: #e6edf3; border-radius: var(--radius); padding: 3px; }
+  .seg button {
+    flex: 1; font: inherit; font-size: 15px; border: 0; background: transparent;
+    padding: 9px 4px; border-radius: 4px; color: var(--navy); cursor: pointer;
+  }
+  .seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+  input[type=range] { width: 100%; accent-color: var(--orange); margin: 4px 0 0; }
+
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); }
+  .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--navy); flex: none; }
+
+  /* Results */
+  .result {
+    background: var(--navy); color: #fff; border-radius: var(--radius-lg);
+    padding: 20px; margin-bottom: 14px; text-align: center;
+  }
+  .result .lbl { font-size: 14px; opacity: .85; }
+  .result .big { font-size: 40px; line-height: 1.1; margin: 4px 0; }
+  .result .sub { font-size: 14px; opacity: .85; }
+  .result .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; text-align: left; }
+  .result .grid div { background: rgba(255,255,255,.1); border-radius: 8px; padding: 10px; }
+  .result .grid small { display: block; font-size: 12px; opacity: .8; }
+  .result .grid b { font-weight: 400; font-size: 18px; }
+
+  .bar { height: 10px; background: #e6edf3; border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+  .bar i { display: block; height: 100%; background: var(--blue); border-radius: 99px; transition: width .3s; }
+  .bar.light { background: rgba(255,255,255,.2); }
+  .bar.light i { background: var(--orange); }
+
+  .note {
+    border-left: 4px solid var(--blue); background: #eaf4fb;
+    padding: 12px 14px; border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 15px; margin-bottom: 14px;
+  }
+  .note.warn { border-color: var(--orange); background: #fdf1e6; }
+  .note.good { border-color: var(--good); background: #e8f5ee; }
+  .note b { font-weight: 400; color: var(--navy); }
+
+  .cta-card { text-align: center; background: #fff; border: 2px dashed #c9d4de; }
+
+  .disclaimer { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  .success { text-align: center; padding: 30px 10px; }
+  .success .tick {
+    width: 64px; height: 64px; border-radius: 50%; background: var(--good); color: #fff;
+    display: grid; place-items: center; margin: 0 auto 14px;
+  }
+
+  footer.site { padding: 8px 16px 0; }
+  footer.site .disclaimer + .disclaimer { margin-top: 8px; }
+  footer.site a { color: var(--blue); }
+
+  /* Bottom nav */
+  nav.tabs {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; z-index: 20;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    background: #fff; border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav.tabs button {
+    height: var(--nav-h); font: inherit; font-size: 11px; color: var(--muted);
+    background: none; border: 0; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  }
+  nav.tabs button svg { width: 24px; height: 24px; }
+  nav.tabs button.on { color: var(--navy); }
+  nav.tabs button.on svg { color: var(--orange); }
+  nav.tabs button.cta.on svg, nav.tabs button.cta svg { color: var(--orange); }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a href="https://aapfb.com/" aria-label="AAP Finance Brokers home"><img src="data:image/png;base64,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" alt="AAP Finance Brokers" width="110" height="36"></a>
+    <a class="call-btn" href="tel:1300141453">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+      1300 141 453
+    </a>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section class="view active" id="home" aria-label="Home">
+      <div class="hero">
+        <span class="eyebrow">First Home Buyers</span>
+        <h1>Get the keys to your first home</h1>
+        <p>Find out what you could borrow, what it'll cost each month, and how soon you'll have your deposit. Then let us find the best loan for you.</p>
+        <div class="btn-row">
+          <button class="btn" data-go="borrow">What can I borrow?</button>
+          <button class="btn outline" data-go="enquire">Free consult</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b>60+</b><span>Lenders</span></div>
+        <div class="stat"><b>2,000+</b><span>Loan products</span></div>
+        <div class="stat"><b>200</b><span>Years' shared experience</span></div>
+      </div>
+
+      <h3 style="margin:18px 0 10px">Your first home toolkit</h3>
+      <button class="tool-link" data-go="borrow">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg></span>
+        <span><b>Borrowing power</b><small>See how much you could borrow</small></span>
+        <span class="chev">›</span>
+      </button>
+      <button class="tool-link" data-go="repay">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/></svg></span>
+        <span><b>Repayments</b><small>Weekly, fortnightly or monthly costs</small></span>
+        <span class="chev">›</span>
+      </button>
+      <button class="tool-link" data-go="deposit">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M21 7h-6a3 3 0 0 0 0 6h6z"/></svg></span>
+        <span><b>Deposit goal</b><small>How long until you're ready to buy</small></span>
+        <span class="chev">›</span>
+      </button>
+
+      <div class="card" style="margin-top:18px">
+        <h3>How we help first home buyers</h3>
+        <ol class="steps">
+          <li><b>Free mortgage consult</b><span>We get to know your goals, income and savings.</span></li>
+          <li><b>We compare 60+ lenders</b><span>No need to visit bank after bank. We do the legwork.</span></li>
+          <li><b>Pre-approval</b><span>Shop for your home with confidence and a clear budget.</span></li>
+          <li><b>Settlement and beyond</b><span>We're with you through to the keys, and after.</span></li>
+        </ol>
+      </div>
+
+      <div class="card cta-card">
+        <h3>We care, to ensure you get the best loan.</h3>
+        <p class="lede">Talk to a broker today. It's free and there's no obligation.</p>
+        <button class="btn block" data-go="enquire">Book my free consult</button>
+      </div>
+    </section>
+
+    <!-- BORROWING POWER -->
+    <section class="view" id="borrow" aria-label="Borrowing power calculator">
+      <h2>How much could I borrow?</h2>
+      <p class="lede">An estimate based on your income and expenses.</p>
+
+      <div class="card">
+        <div class="field">
+          <span class="label">Buying</span>
+          <div class="seg" id="b-applicants">
+            <button type="button" class="on" data-v="1">On my own</button>
+            <button type="button" data-v="2">With a partner</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="b-inc1">Your income (before tax, per year)</label>
+          <div class="input-wrap"><span class="pre">$</span><input type="text" inputmode="numeric" id="b-inc1" class="money" value="85,000"></div>
+        </div>
+        <div class="field" id="b-inc2-wrap" hidden>
+          <label for="b-inc2">Partner's income (before tax, per year)</label>
+          <div class="input-wrap"><span class="pre">$</span><input type="text" inputmode="numeric" id="b-inc2" class="money" value="70,000"></div>
+        </div>
+        <div class="field">
+          <label for="b-deps">Dependants</label>
+          <select id="b-deps">
+            <option value="0">None</option><option value="1">1</option><option value="2">2</option>
+            <option value="3">3</option><option value="4">4+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-exp">Living expenses (per month)</label>
+          <div class="input-wrap"><span class="pre">$</span><input type="text" inputmode="numeric" id="b-exp" class="money" value="2,200"></div>
+          <div class="hint">Groceries, bills, transport, insurance and so on. Don't include rent.</div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="b-debts">Other loan repayments /mth</label>
+            <div class="input-wrap"><span class="pre">$</span><input type="text" inputmode="numeric" id="b-debts" class="money" value="0"></div>
+          </div>
+          <div class="field">
+            <label for="b-cards">Credit card limits</label>
+            <div class="input-wrap"><span class="pre">$</span><input type="text" inputmode="numeric" id="b-cards" class="money" value="0"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="b-rate">Interest rate</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="b-rate" class="has-suf" value="5.99"><span class="suf">% p.a.</span></div>
+        </div>
+      </div>
+
+      <div class="result" aria-live="polite">
+        <div class="lbl">You could borrow up to</div>
+        <div class="big" id="b-out">$0</div>
+        <div class="sub" id="b-out-sub"></div>
+        <div class="grid">
+          <div><small>Repayments</small><b id="b-repay">$0</b><small>per month</small></div>
+          <div><small>Assessed at</small><b id="b-arate">0%</b><small>incl. 3% buffer</small></div>
+        </div>
+      </div>
+
+      <div class="note" id="b-note"></div>
+
+      <button class="btn block" data-go="enquire" data-attach="borrow">Get a pre-approval chat</button>
+      <p class="disclaimer" style="margin-top:12px">This is an estimate only. It uses 2026–27 resident tax rates, a minimum living-expense benchmark and the 3% serviceability buffer lenders apply. Each lender assesses differently, and your actual borrowing capacity may be higher or lower.</p>
+    </section>
+
+    <!-- REPAYMENTS -->
+    <section class="view" id="repay" aria-label="Repayment calculator">
+      <h2>What will my repayments be?</h2>
+      <p class="lede">See your regular repayments and how much deposit you need.</p>
+
+      <div class="card">
+        <div class="field">
+          <label for="r-price">Property price</label>
+          <div class="input-wrap"><span class="pre">$</span><input type="text" inputmode="numeric" id="r-price" class="money" value="650,000"></div>
+        </div>
+        <div class="field">
+          <label for="r-dep">Deposit</label>
+          <div class="input-wrap"><span class="pre">$</span><input type="text" inputmode="numeric" id="r-dep" class="money" value="65,000"></div>
+          <div class="hint" id="r-dep-pct"></div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="r-rate">Interest rate</label>
+            <div class="input-wrap"><input type="text" inputmode="decimal" id="r-rate" class="has-suf" value="5.99"><span class="suf">%</span></div>
+          </div>
+          <div class="field">
+            <label for="r-term">Loan term</label>
+            <select id="r-term">
+              <option value="30" selected>30 years</option><option value="25">25 years</option>
+              <option value="20">20 years</option><option value="15">15 years</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">Repayment frequency</span>
+          <div class="seg" id="r-freq">
+            <button type="button" data-v="52">Weekly</button>
+            <button type="button" data-v="26">Fortnightly</button>
+            <button type="button" class="on" data-v="12">Monthly</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result" aria-live="polite">
+        <div class="lbl" id="r-out-lbl">Monthly repayment</div>
+        <div class="big" id="r-out">$0</div>
+        <div class="sub">Principal and interest</div>
+        <div class="grid">
+          <div><small>Loan amount</small><b id="r-loan">$0</b></div>
+          <div><small>Total interest</small><b id="r-int">$0</b></div>
+        </div>
+        <div style="text-align:left;margin-top:14px">
+          <small style="font-size:12px;opacity:.85">Loan to value ratio (LVR): <span id="r-lvr">0%</span></small>
+          <div class="bar light"><i id="r-lvr-bar" style="width:0"></i></div>
+        </div>
+      </div>
+
+      <div class="note" id="r-note"></div>
+
+      <button class="btn block" data-go="enquire" data-attach="repay">Find me a better rate</button>
+      <p class="disclaimer" style="margin-top:12px">Repayments are estimates for a principal-and-interest loan and exclude fees, charges and LMI. Weekly and fortnightly amounts are the monthly repayment converted to that frequency. Rates shown are for illustration only.</p>
+    </section>
+
+    <!-- DEPOSIT GOAL -->
+    <section class="view" id="deposit" aria-label="Deposit savings calculator">
+      <h2>When will I have my deposit?</h2>
+      <p class="lede">Set a target and track how long it'll take to save.</p>
+
+      <div class="card">
+        <div class="field">
+          <label for="d-price">Target property price</label>
+          <div class="input-wrap"><span class="pre">$</span><input type="text" inputmode="numeric" id="d-price" class="money" value="650,000"></div>
+        </div>
+        <div class="field">
+          <span class="label">Deposit target</span>
+          <div class="seg" id="d-pct">
+            <button type="button" class="on" data-v="5">5%</button>
+            <button type="button" data-v="10">10%</button>
+            <button type="button" data-v="20">20%</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="d-costs">Allow for upfront costs</label>
+          <div class="input-wrap"><span class="pre">$</span><input type="text" inputmode="numeric" id="d-costs" class="money" value="5,000"></div>
+          <div class="hint">Legal fees, inspections, moving costs, and any stamp duty after concessions.</div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="d-saved">Saved so far</label>
+            <div class="input-wrap"><span class="pre">$</span><input type="text" inputmode="numeric" id="d-saved" class="money" value="15,000"></div>
+          </div>
+          <div class="field">
+            <label for="d-monthly">Saving per month</label>
+            <div class="input-wrap"><span class="pre">$</span><input type="text" inputmode="numeric" id="d-monthly" class="money" value="1,500"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result" aria-live="polite">
+        <div class="lbl">You could be ready in</div>
+        <div class="big" id="d-out">0 months</div>
+        <div class="sub" id="d-date"></div>
+        <div style="text-align:left;margin-top:14px">
+          <small style="font-size:12px;opacity:.85"><span id="d-saved-lbl">$0</span> of <span id="d-goal">$0</span> saved</small>
+          <div class="bar light"><i id="d-bar" style="width:0"></i></div>
+        </div>
+      </div>
+
+      <div class="note" id="d-note"></div>
+
+      <button class="btn block" data-go="enquire" data-attach="deposit">Help me get there sooner</button>
+      <p class="disclaimer" style="margin-top:12px">This is a savings estimate only and doesn't include interest earned on savings. Upfront costs and eligibility for government schemes vary by state and circumstances.</p>
+    </section>
+
+    <!-- ENQUIRE -->
+    <section class="view" id="enquire" aria-label="Enquiry form">
+      <div id="form-wrap">
+        <h2>Book your free mortgage consult</h2>
+        <p class="lede">Tell us a little about you and a broker will be in touch, usually within one business day.</p>
+
+        <form id="lead" class="card" novalidate>
+          <div class="field">
+            <label for="f-name">Full name</label>
+            <input type="text" id="f-name" name="name" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="f-phone">Mobile</label>
+            <input type="tel" id="f-phone" name="phone" autocomplete="tel" inputmode="tel" required>
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input type="email" id="f-email" name="email" autocomplete="email" required>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="f-postcode">Postcode</label>
+              <input type="text" id="f-postcode" name="postcode" inputmode="numeric" maxlength="4" autocomplete="postal-code">
+            </div>
+            <div class="field">
+              <label for="f-when">Looking to buy</label>
+              <select id="f-when" name="timeframe">
+                <option>ASAP</option>
+                <option>Within 3 months</option>
+                <option>3 to 6 months</option>
+                <option>6 to 12 months</option>
+                <option>Just exploring</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-stage">Where are you at?</label>
+            <select id="f-stage" name="stage">
+              <option>Still saving a deposit</option>
+              <option>Ready for pre-approval</option>
+              <option>Found a property</option>
+              <option>Building a new home</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-msg">Anything else? (optional)</label>
+            <textarea id="f-msg" name="message"></textarea>
+          </div>
+          <div class="field" id="f-attach-wrap" hidden>
+            <label class="check"><input type="checkbox" id="f-attach" checked> <span>Include my calculator results: <span id="f-attach-sum"></span></span></label>
+          </div>
+          <div class="field">
+            <label class="check"><input type="checkbox" id="f-consent" required> <span>I agree to AAP Finance Brokers contacting me about my enquiry, in line with the <a href="https://aapfb.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+          </div>
+          <p id="f-err" class="note warn" hidden></p>
+          <button class="btn block" type="submit">Send my enquiry</button>
+        </form>
+
+        <div class="card" style="text-align:center">
+          <p class="lede" style="margin-bottom:10px">Prefer to talk now?</p>
+          <a class="btn navy block" href="tel:1300141453">Call 1300 141 453</a>
+          <p style="margin:10px 0 0;font-size:15px"><a href="mailto:ask.us@aapfb.com" style="color:var(--blue)">ask.us@aapfb.com</a></p>
+        </div>
+      </div>
+
+      <div id="form-done" class="card success" hidden>
+        <div class="tick"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h2>Thanks, <span id="done-name"></span>!</h2>
+        <p class="lede" id="done-msg">We've got your enquiry. A broker will be in touch soon.</p>
+        <button class="btn outline" data-go="home">Back to home</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <p class="disclaimer">General information only. This app doesn't take into account your objectives, financial situation or needs. Consider whether the information is appropriate for you and seek advice before acting. All applications are subject to lender assessment and approval.</p>
+    <p class="disclaimer">&copy; <span id="yr"></span> AAP Finance Brokers Pty Ltd · Australian Credit Licence 499241 · ABN 17 614 162 033 · AFCA Member 46011 · <a href="https://aapfb.com/privacy-policy/" target="_blank" rel="noopener">Privacy</a> · <a href="https://aapfb.com/fees-commissions/" target="_blank" rel="noopener">Fees &amp; commissions</a> · <a href="https://aapfb.com/resolving-complaints/" target="_blank" rel="noopener">Complaints</a></p>
+  </footer>
+
+  <nav class="tabs" aria-label="Main">
+    <button data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>Home</button>
+    <button data-go="borrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg>Borrow</button>
+    <button data-go="repay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2"/></svg>Repay</button>
+    <button data-go="deposit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M21 7h-6a3 3 0 0 0 0 6h6z"/></svg>Deposit</button>
+    <button data-go="enquire" class="cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Enquire</button>
+  </nav>
+</div>
+
+<script>
+(function () {
+  // ---- Config -------------------------------------------------------------
+  // To post leads to a CRM/form service (e.g. Formspree, HubSpot, Zapier webhook),
+  // set FORM_ENDPOINT to its URL. Leave empty to open a pre-filled email instead.
+  var FORM_ENDPOINT = "";
+  var LEAD_EMAIL = "ask.us@aapfb.com";
+  var APP_NAME = "First Home Buyer app";
+  var BUFFER = 3;              // APRA serviceability buffer (%)
+  var ASSESS_TERM_YEARS = 30;
+
+  // ---- Helpers ------------------------------------------------------------
+  var $ = function (id) { return document.getElementById(id); };
+  var aud = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 });
+  var fmt = function (n) { return aud.format(Math.max(0, Math.round(n || 0))); };
+  var num = function (id) { return parseFloat(String($(id).value).replace(/[^0-9.]/g, "")) || 0; };
+  var segVal = function (id) { return +$(id).querySelector(".on").dataset.v; };
+
+  function payment(principal, annualRatePct, years, perYear) {
+    var r = annualRatePct / 100 / perYear, n = years * perYear;
+    if (principal <= 0) return 0;
+    if (r === 0) return principal / n;
+    return principal * r / (1 - Math.pow(1 + r, -n));
+  }
+  function presentValue(pmt, annualRatePct, years) {
+    var r = annualRatePct / 100 / 12, n = years * 12;
+    if (pmt <= 0) return 0;
+    return r === 0 ? pmt * n : pmt * (1 - Math.pow(1 + r, -n)) / r;
+  }
+
+  // Australian resident income tax 2026-27 (incl. 2% Medicare levy, LITO ignored)
+  function netIncome(gross) {
+    var t = 0;
+    if (gross > 190000) t = 51370 + (gross - 190000) * 0.45;
+    else if (gross > 135000) t = 31020 + (gross - 135000) * 0.37;
+    else if (gross > 45000) t = 4020 + (gross - 45000) * 0.30;
+    else if (gross > 18200) t = (gross - 18200) * 0.15;
+    var medicare = gross > 27222 ? gross * 0.02 : 0;
+    return gross - t - medicare;
+  }
+
+  // Simplified living-expense floor, similar in spirit to the HEM benchmark lenders use
+  function expenseFloor(applicants, deps) {
+    return (applicants === 2 ? 3200 : 2100) + deps * 650;
+  }
+
+  // Money inputs: keep thousands separators as the user types
+  document.querySelectorAll("input.money").forEach(function (el) {
+    el.addEventListener("input", function () {
+      var digits = el.value.replace(/[^0-9]/g, "");
+      el.value = digits ? (+digits).toLocaleString("en-AU") : "";
+    });
+  });
+
+  // Segmented controls
+  document.querySelectorAll(".seg").forEach(function (seg) {
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      recalc();
+    });
+  });
+
+  // ---- Calculators --------------------------------------------------------
+  var results = {};
+
+  function calcBorrow() {
+    var applicants = segVal("b-applicants");
+    $("b-inc2-wrap").hidden = applicants !== 2;
+    var deps = +$("b-deps").value;
+    var rate = num("b-rate");
+    var arate = rate + BUFFER;
+
+    var net = netIncome(num("b-inc1")) + (applicants === 2 ? netIncome(num("b-inc2")) : 0);
+    var floor = expenseFloor(applicants, deps);
+    var entered = num("b-exp");
+    var expenses = Math.max(entered, floor);
+    var cardCommit = num("b-cards") * 0.038;
+    var surplus = net / 12 - expenses - num("b-debts") - cardCommit;
+    var max = Math.floor(presentValue(surplus, arate, ASSESS_TERM_YEARS) / 1000) * 1000;
+    var repay = payment(max, rate, ASSESS_TERM_YEARS, 12);
+
+    $("b-out").textContent = fmt(max);
+    $("b-out-sub").textContent = max > 0 ? "With a 5% deposit, that's a home around " + fmt(max / 0.95) : "";
+    $("b-repay").textContent = fmt(repay);
+    $("b-arate").textContent = arate.toFixed(2) + "%";
+
+    var note = $("b-note");
+    if (max <= 0) {
+      note.className = "note warn";
+      note.innerHTML = "<b>Your expenses are higher than your income.</b> Based on these numbers lenders may not be able to approve a loan. A broker can help you work out a plan.";
+    } else if (entered < floor) {
+      note.className = "note";
+      note.innerHTML = "<b>Heads up:</b> lenders use a minimum living-expense benchmark, so we've assessed your expenses at " + fmt(floor) + " per month.";
+    } else if (num("b-cards") > 0) {
+      note.className = "note";
+      note.innerHTML = "<b>Tip:</b> lenders count about 3.8% of your credit card <em>limits</em> as a monthly expense, even if you pay them off. Reducing unused limits could boost your borrowing power.";
+    } else {
+      note.className = "note good";
+      note.innerHTML = "<b>Nice!</b> Pre-approval lets you shop with confidence. We compare 60+ lenders, so you may be able to borrow more than this.";
+    }
+
+    results.borrow = "Borrowing power est. " + fmt(max) + " (" + (applicants === 2 ? "couple" : "single") +
+      ", income " + fmt(num("b-inc1")) + (applicants === 2 ? " + " + fmt(num("b-inc2")) : "") + ")";
+  }
+
+  function calcRepay() {
+    var price = num("r-price"), dep = Math.min(num("r-dep"), price);
+    var rate = num("r-rate"), years = +$("r-term").value, perYear = segVal("r-freq");
+    var loan = Math.max(0, price - dep);
+    var monthly = payment(loan, rate, years, 12);
+    var perPeriod = monthly * 12 / perYear;
+    var lvr = price > 0 ? loan / price * 100 : 0;
+    var depPct = price > 0 ? dep / price * 100 : 0;
+    var label = { 52: "Weekly", 26: "Fortnightly", 12: "Monthly" }[perYear];
+
+    $("r-out-lbl").textContent = label + " repayment";
+    $("r-out").textContent = fmt(perPeriod);
+    $("r-loan").textContent = fmt(loan);
+    $("r-int").textContent = fmt(monthly * years * 12 - loan);
+    $("r-lvr").textContent = lvr.toFixed(1) + "%";
+    $("r-lvr-bar").style.width = Math.min(100, lvr) + "%";
+    $("r-dep-pct").textContent = depPct.toFixed(1) + "% of the property price";
+
+    var note = $("r-note");
+    if (depPct < 5) {
+      note.className = "note warn";
+      note.innerHTML = "<b>Most lenders need at least a 5% deposit</b> (some accept a family guarantee instead). Try the Deposit tab to plan your savings.";
+    } else if (lvr > 80) {
+      note.className = "note";
+      note.innerHTML = "<b>Under 20% deposit?</b> Lenders mortgage insurance (LMI) may apply. Eligible first home buyers may avoid LMI with as little as 5% deposit under the Australian Government's 5% Deposit Scheme. Ask us if you qualify.";
+    } else {
+      note.className = "note good";
+      note.innerHTML = "<b>Great position!</b> With 20% or more deposit you'll generally avoid LMI and have access to sharper rates.";
+    }
+
+    results.repay = "Price " + fmt(price) + ", deposit " + fmt(dep) + ", loan " + fmt(loan) +
+      " @ " + rate + "% over " + years + "yrs = " + fmt(perPeriod) + " " + label.toLowerCase();
+  }
+
+  function calcDeposit() {
+    var price = num("d-price"), pct = segVal("d-pct");
+    var goal = price * pct / 100 + num("d-costs");
+    var saved = num("d-saved"), monthly = num("d-monthly");
+    var remaining = Math.max(0, goal - saved);
+    var months = remaining === 0 ? 0 : (monthly > 0 ? Math.ceil(remaining / monthly) : Infinity);
+
+    $("d-goal").textContent = fmt(goal);
+    $("d-saved-lbl").textContent = fmt(Math.min(saved, goal));
+    $("d-bar").style.width = (goal > 0 ? Math.min(100, saved / goal * 100) : 0) + "%";
+
+    var out, when = "";
+    if (months === 0) out = "You're ready!";
+    else if (!isFinite(months)) out = "Add monthly savings";
+    else {
+      var y = Math.floor(months / 12), m = months % 12;
+      out = (y ? y + (y === 1 ? " year" : " years") : "") + (y && m ? " " : "") + (m ? m + (m === 1 ? " month" : " months") : "");
+      var d = new Date(); d.setMonth(d.getMonth() + months);
+      when = "Around " + d.toLocaleDateString("en-AU", { month: "long", year: "numeric" });
+    }
+    $("d-out").textContent = out;
+    $("d-date").textContent = when;
+
+    var note = $("d-note");
+    if (months === 0) {
+      note.className = "note good";
+      note.innerHTML = "<b>You've hit your deposit target.</b> Now's a great time to get pre-approved so you know your budget.";
+    } else if (pct === 20) {
+      var five = price * 0.05 + num("d-costs");
+      note.className = "note";
+      note.innerHTML = "<b>Could you buy sooner?</b> Eligible first home buyers may purchase with a 5% deposit (" + fmt(five) + " incl. costs) and no LMI under the 5% Deposit Scheme.";
+    } else {
+      note.className = "note";
+      note.innerHTML = "<b>Tip:</b> check your state's first home buyer grants and stamp duty concessions. They can make a big difference to how much you need to save.";
+    }
+
+    results.deposit = pct + "% deposit goal " + fmt(goal) + ", saved " + fmt(saved) + ", saving " + fmt(monthly) + "/mth, ready in " + out;
+  }
+
+  function recalc() { calcBorrow(); calcRepay(); calcDeposit(); }
+  document.querySelectorAll("input, select").forEach(function (el) {
+    if (el.closest("#lead")) return;
+    el.addEventListener("input", recalc);
+    el.addEventListener("change", recalc);
+  });
+  recalc();
+
+  // ---- Navigation ---------------------------------------------------------
+  var attachFrom = null;
+  function go(view, attach) {
+    document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("active", v.id === view); });
+    document.querySelectorAll("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.go === view); });
+    if (view === "enquire") {
+      attachFrom = attach || attachFrom;
+      $("f-attach-wrap").hidden = !attachFrom;
+      if (attachFrom) $("f-attach-sum").textContent = results[attachFrom];
+    }
+    window.scrollTo(0, 0);
+    if (history.replaceState) history.replaceState(null, "", "#" + view);
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-go]");
+    if (t) { e.preventDefault(); go(t.dataset.go, t.dataset.attach); }
+  });
+  var start = location.hash.slice(1);
+  if ($(start) && $(start).classList.contains("view")) go(start);
+
+  // ---- Lead form ----------------------------------------------------------
+  $("lead").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var err = $("f-err");
+    var data = {
+      name: $("f-name").value.trim(),
+      phone: $("f-phone").value.trim(),
+      email: $("f-email").value.trim(),
+      postcode: $("f-postcode").value.trim(),
+      timeframe: $("f-when").value,
+      stage: $("f-stage").value,
+      message: $("f-msg").value.trim(),
+      calculator: attachFrom && $("f-attach").checked ? results[attachFrom] : "",
+      source: APP_NAME
+    };
+    var problems = [];
+    if (!data.name) problems.push("your name");
+    if (!/^[0-9+()\s-]{8,}$/.test(data.phone)) problems.push("a valid phone number");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) problems.push("a valid email");
+    if (!$("f-consent").checked) problems.push("your consent to be contacted");
+    if (problems.length) {
+      err.hidden = false;
+      err.textContent = "Please add " + problems.join(", ") + ".";
+      return;
+    }
+    err.hidden = true;
+
+    function done(viaEmail) {
+      $("done-name").textContent = data.name.split(" ")[0];
+      if (viaEmail) $("done-msg").textContent = "Your email app should now be open with your enquiry ready to send. Just hit send and a broker will be in touch soon.";
+      $("form-wrap").hidden = true;
+      $("form-done").hidden = false;
+      window.scrollTo(0, 0);
+    }
+
+    if (FORM_ENDPOINT) {
+      fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(data)
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        done(false);
+      }).catch(function () {
+        err.hidden = false;
+        err.textContent = "Sorry, something went wrong. Please call us on 1300 141 453.";
+      });
+    } else {
+      var body = [
+        "Name: " + data.name, "Phone: " + data.phone, "Email: " + data.email,
+        "Postcode: " + data.postcode, "Timeframe: " + data.timeframe, "Stage: " + data.stage,
+        data.calculator ? "Calculator: " + data.calculator : "",
+        data.message ? "\nMessage:\n" + data.message : "",
+        "\nSent from the " + APP_NAME
+      ].filter(Boolean).join("\n");
+      location.href = "mailto:" + LEAD_EMAIL +
+        "?subject=" + encodeURIComponent("First home buyer enquiry: " + data.name) +
+        "&body=" + encodeURIComponent(body);
+      done(true);
+    }
+  });
+
+  $("yr").textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
